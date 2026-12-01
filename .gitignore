@@ -111,3 +111,5 @@ InitTestScene*.unity*
 # Local planning documents
 /Assets/Scripts/Doku/
 /Assets/Scripts/Doku.meta
+
+AGENTS.md

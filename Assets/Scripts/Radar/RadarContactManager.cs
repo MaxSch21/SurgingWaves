@@ -11,6 +11,8 @@ namespace SurgingWaves.Radar
         public RadarContactType Type { get; }
         public Vector2 Position { get; set; }
         public bool Active { get; set; } = true;
+        /// <summary>Fish only: reached and held in place (see RadarContactManager.holdReachedFish).</summary>
+        public bool Reached { get; set; }
         public RadarContact(RadarContactType type, Vector2 position) { Type = type; Position = position; }
     }
 
@@ -22,6 +24,8 @@ namespace SurgingWaves.Radar
         public UnityEvent onMonsterReached = new UnityEvent();
         [SerializeField] private float monsterDistance = 75f;
         [SerializeField] private float monsterBearing = -15f;
+        [SerializeField, Tooltip("Reached fish schools stay in place until ReleaseReachedFish() is called (fishing). Off: relocate immediately.")]
+        private bool holdReachedFish;
         private readonly List<RadarContact> contacts = new List<RadarContact>();
         public IReadOnlyList<RadarContact> Contacts => contacts;
         public int FishReached { get; private set; }
@@ -60,11 +64,19 @@ namespace SurgingWaves.Radar
                     }
                     continue;
                 }
+                if (holdReachedFish && contact.Reached)
+                {
+                    // Held school: stays in place while the boat is near; leaving turns it back into a normal contact.
+                    if (distance <= reach * 1.5f) continue;
+                    contact.Reached = false;
+                }
                 if (distance <= reach)
                 {
-                    contact.Position = NewFishPosition();
                     ++FishReached;
+                    if (holdReachedFish) contact.Reached = true;
+                    else contact.Position = NewFishPosition();
                     onFishReached.Invoke();
+                    if (holdReachedFish) continue;
                 }
                 else if (distance > settings.range * 1.2f)
                     contact.Position = NewFishPosition();
@@ -87,6 +99,29 @@ namespace SurgingWaves.Radar
             float far = Mathf.Clamp(settings.spawnFar, near, 0.95f);
             return navigation.Position + RadarNavigation.Direction(navigation.Heading +
                 Random.Range(-settings.spawnHalfAngle, settings.spawnHalfAngle)) * Random.Range(near, far) * settings.range;
+        }
+
+        /// <summary>True if an active fish contact is within the given distance of the boat.</summary>
+        public bool IsFishWithin(float distance)
+        {
+            if (navigation == null) return false;
+            foreach (RadarContact contact in contacts)
+                if (contact.Active && contact.Type == RadarContactType.Fish &&
+                    Vector2.Distance(navigation.Position, contact.Position) <= distance)
+                    return true;
+            return false;
+        }
+
+        /// <summary>Relocates all held fish schools, e.g. after they have been fished.</summary>
+        public void ReleaseReachedFish()
+        {
+            if (navigation == null || settings == null) return;
+            foreach (RadarContact contact in contacts)
+            {
+                if (contact.Type != RadarContactType.Fish || !contact.Reached) continue;
+                contact.Reached = false;
+                contact.Position = NewFishPosition();
+            }
         }
 
         public void AddMonsterAhead(float distance, float bearing)

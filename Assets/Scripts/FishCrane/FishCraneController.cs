@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace SurgingWaves.FishCrane
 {
@@ -32,6 +33,12 @@ namespace SurgingWaves.FishCrane
         [SerializeField] private LayerMask floorLayers = ~0;
         [SerializeField, Min(0f), Tooltip("World-space clearance between the net and deck.")]
         private float floorClearance = 0.01f;
+
+        [Header("Events")]
+        [Tooltip("Net is fully raised from the water after waiting.")]
+        public UnityEvent onNetHauled = new UnityEvent();
+        [Tooltip("Net has been lowered onto the deck (or to the inside depth limit).")]
+        public UnityEvent onNetOnDeck = new UnityEvent();
 
         private Quaternion initialRotation;
         private Quaternion initialCrankRotation;
@@ -151,9 +158,13 @@ namespace SurgingWaves.FishCrane
             {
                 SetNetTravel(0f);
                 phase = Phase.LowerInside;
+                onNetHauled.Invoke();
             }
             else if (phase == Phase.LowerInside && (deckReached || netTravel >= insideDepth - 0.0001f))
+            {
                 phase = Phase.RaiseInside;
+                onNetOnDeck.Invoke();
+            }
             else if (phase == Phase.RaiseInside && netTravel <= raisedTolerance)
             {
                 SetNetTravel(0f);

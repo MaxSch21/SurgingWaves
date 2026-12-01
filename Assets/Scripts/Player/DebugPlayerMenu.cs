@@ -6,6 +6,7 @@ using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
 using SurgingWaves;
+using SurgingWaves.Story;
 
 /// <summary>Desktop debug overlay. Keep this object outside both player origins.</summary>
 [DefaultExecutionOrder(-1000)]
@@ -34,6 +35,12 @@ public sealed class DebugPlayerMenu : MonoBehaviour
     [Tooltip("Cycle through HDRP sky and fog profiles. Each needs a Volume Profile and a directional light. "
         + "The scene's initial environment is kept until you select a preset in the debug menu.")]
     [SerializeField] private EnvironmentPreset[] environmentPresets = new EnvironmentPreset[0];
+
+    [Header("Story")]
+    [Tooltip("Optional. Empty: the first StoryDirector in this scene is used.")]
+    [SerializeField] private StoryDirector storyDirector;
+    [Tooltip("Jumping forward runs the steps in between quickly (their events still happen, e.g. the seagull arrives).")]
+    [SerializeField] private bool storyFastForward = true;
 
     private int activeEnvironmentIndex = -1;
 
@@ -96,6 +103,15 @@ public sealed class DebugPlayerMenu : MonoBehaviour
             {
                 if (candidate.gameObject.scene != gameObject.scene || !candidate.isGlobal) continue;
                 environmentVolume = candidate;
+                break;
+            }
+        }
+        if (storyDirector == null)
+        {
+            foreach (StoryDirector candidate in FindObjectsByType<StoryDirector>(FindObjectsSortMode.None))
+            {
+                if (candidate.gameObject.scene != gameObject.scene) continue;
+                storyDirector = candidate;
                 break;
             }
         }
@@ -306,6 +322,41 @@ public sealed class DebugPlayerMenu : MonoBehaviour
         initialized = false;
     }
 
+    private void DrawStorySection()
+    {
+        GUILayout.Label("Story", titleStyle);
+        if (storyDirector == null)
+        {
+            GUILayout.Label("Kein StoryDirector in dieser Szene.", labelStyle);
+            return;
+        }
+
+        StoryStep current = storyDirector.CurrentStep;
+        GUILayout.Label("Aktueller Step: " + (current != null ? storyDirector.CurrentIndex + ": " + current.name
+            : storyDirector.IsRunning ? "-" : "keiner / fertig"), labelStyle);
+        GUILayout.BeginHorizontal();
+        GUI.enabled = current != null;
+        if (GUILayout.Button("Step ueberspringen", buttonStyle, GUILayout.Height(36f)))
+            storyDirector.SkipStep();
+        GUI.enabled = true;
+        if (GUILayout.Button("Neu starten", buttonStyle, GUILayout.Height(36f)))
+            storyDirector.JumpTo(0, false);
+        GUILayout.EndHorizontal();
+        storyFastForward = GUILayout.Toggle(storyFastForward,
+            " Vorwaerts springen fuehrt Zwischen-Steps aus", labelStyle);
+
+        var steps = storyDirector.Steps;
+        for (int i = 0; i < steps.Count; i++)
+        {
+            if (steps[i] == null) continue;
+            bool isCurrent = i == storyDirector.CurrentIndex;
+            GUI.enabled = !isCurrent;
+            if (GUILayout.Button((isCurrent ? "> " : "") + i + ": " + steps[i].name, buttonStyle, GUILayout.Height(30f)))
+                storyDirector.JumpTo(i, storyFastForward);
+        }
+        GUI.enabled = true;
+    }
+
     private void OnGUI()
     {
         if (!initialized)
@@ -361,6 +412,8 @@ public sealed class DebugPlayerMenu : MonoBehaviour
             : "Environment-Presets im Inspector vervollstaendigen", buttonStyle, GUILayout.Height(44f)))
             SwitchEnvironment();
         GUI.enabled = true;
+        GUILayout.Space(12f);
+        DrawStorySection();
         GUILayout.Space(12f);
         GUILayout.Label("FPS: WASD bewegen | Maus umsehen\nShift rennen | Leertaste springen\nI oeffnen / schliessen | Esc Maus freigeben", labelStyle);
         GUILayout.EndScrollView();

@@ -51,7 +51,9 @@ MonoBehaviour:
   grabDistance: 2
   notchResistance: 60
   onAngle: -90
+  returnSpeed: 360
   pressOffset: {x: 0, y: 0, z: 0.008}
+  vrGrabPadding: 0.05
 --- !u!1 &3996531727236156645
 GameObject:
   m_ObjectHideFlags: 0
@@ -340,22 +342,32 @@ MonoBehaviour:
   stations:
   - frequency: 89,1 MHz
     info: Costal Info Radio
-    audioTrack: {fileID: 8300000, guid: 2266a7b02f915654a87686c206f61e93, type: 3}
+    audioTrack: {fileID: 8300000, guid: 43d80366180fada4ab6912d5ef2b0188, type: 3}
+    startOffset: 0
   - frequency: 93,4 MHz
     info: No Info
     audioTrack: {fileID: 8300000, guid: 7ab39c6c8ec546646b0015f7583b2598, type: 3}
+    startOffset: 0
   - frequency: 96,9 MHz
     info: Smash Hit Radio
-    audioTrack: {fileID: 8300000, guid: 2266a7b02f915654a87686c206f61e93, type: 3}
+    audioTrack: {fileID: 8300000, guid: e600f87e4d0fca2448551cbd958f5aec, type: 3}
+    startOffset: 0
   - frequency: 99,7 MHz
     info: Documentary Station
     audioTrack: {fileID: 8300000, guid: 2266a7b02f915654a87686c206f61e93, type: 3}
+    startOffset: 0
   - frequency: 102,1 MHz
     info: Truth News Network
     audioTrack: {fileID: 8300000, guid: 75d7fbb1cd2e5524da2172e419740177, type: 3}
+    startOffset: 0
+  randomizeStartOffsets: 1
   stationAudio: {fileID: 7100000000000000002}
   switchAudio: {fileID: 7100000000000000003}
   stationChangeClip: {fileID: 8300000, guid: ec150061da7a0b048bdf5b561b8e0fdd, type: 3}
+  noiseAudio: {fileID: 7100000000000000002}
+  noiseClip: {fileID: 8300000, guid: 7ab39c6c8ec546646b0015f7583b2598, type: 3}
+  interferenceVolume: 0.15
+  forcePowersOn: 1
   frequencyText: {fileID: 7100000000000000113}
   infoText: {fileID: 7100000000000000123}
   stationLights:
@@ -366,6 +378,9 @@ MonoBehaviour:
   - {fileID: 7100000000000000243}
   lightOnColor: {r: 1, g: 0.13, b: 0.5, a: 1}
   lightOffColor: {r: 0.27, g: 0.18, b: 0.22, a: 1}
+  onBroadcastFinished:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!82 &7100000000000000002
 AudioSource:
   m_ObjectHideFlags: 0
@@ -633,7 +648,9 @@ MonoBehaviour:
   grabDistance: 2
   notchResistance: 60
   onAngle: -90
+  returnSpeed: 360
   pressOffset: {x: 0, y: 0, z: 0.008}
+  vrGrabPadding: 0.05
 --- !u!1 &6986458292105032198
 GameObject:
   m_ObjectHideFlags: 0

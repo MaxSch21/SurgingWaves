@@ -455,6 +455,43 @@ Transform:
   - {fileID: 5084684555956836837}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7300000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1478372003583647641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ae5614f893d4e0390ec33cc99ba8949, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurgingWaves.FishCrane.FishCraneController
+  net: {fileID: 5084684555956836837}
+  netCollider: {fileID: 7410344908472777212}
+  crank: {fileID: 7299167878298570765}
+  middleAngle: 0
+  outsideAngle: 90
+  insideAngle: -90
+  snapTolerance: 4
+  snapSpeed: 35
+  outsideDepth: 5
+  insideDepth: 3
+  raisedTolerance: 0.03
+  waitDuration: 5
+  travelPerRevolution: 0.5
+  crankLocalAxis: {x: 1, y: 0, z: 0}
+  boatFloor: {fileID: 0}
+  floorLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  floorClearance: 0.01
+  onNetHauled:
+    m_PersistentCalls:
+      m_Calls: []
+  onNetOnDeck:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1639436524689944512
 GameObject:
   m_ObjectHideFlags: 0
@@ -799,6 +836,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7932031230350305206}
+  - {fileID: 6668834961775588260}
   m_Father: {fileID: 1667142535671699420}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4304663759952372749
@@ -836,6 +874,46 @@ Transform:
   - {fileID: 8609818304450969707}
   m_Father: {fileID: 1667142535671699420}
   m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
+--- !u!114 &7300000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4304663759952372749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6298238b3cbc4ce0918c4356bedb46cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurgingWaves.FishCrane.FishCraneControl
+  crane: {fileID: 7300000000000000001}
+  controlType: 0
+  grabDistance: 3
+  turnDegreesPerPixel: 0.3
+  crankDegreesPerPixel: 2
+  vrGrabPadding: 0.1
+  minimumVRGrabRadius: 0.025
+--- !u!65 &7300000000000000004
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4304663759952372749}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.65, y: 0.45, z: 0.18}
+  m_Center: {x: 0.3, y: 0.7, z: 0}
 --- !u!1 &4399817380781371272
 GameObject:
   m_ObjectHideFlags: 0
@@ -873,6 +951,46 @@ Transform:
   - {fileID: 3354012448680597993}
   m_Father: {fileID: 1667142535671699420}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7300000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4399817380781371272}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6298238b3cbc4ce0918c4356bedb46cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurgingWaves.FishCrane.FishCraneControl
+  crane: {fileID: 7300000000000000001}
+  controlType: 1
+  grabDistance: 3
+  turnDegreesPerPixel: 0.3
+  crankDegreesPerPixel: 2
+  vrGrabPadding: 0.1
+  minimumVRGrabRadius: 0.025
+--- !u!65 &7300000000000000005
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4399817380781371272}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.55, y: 0.4, z: 0.16}
+  m_Center: {x: 0.42, y: 0.08, z: 0.003}
 --- !u!1 &4652020778582991241
 GameObject:
   m_ObjectHideFlags: 0
@@ -1097,6 +1215,37 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &5461498018344566865
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6668834961775588260}
+  m_Layer: 0
+  m_Name: DropPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6668834961775588260
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5461498018344566865}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.103, z: -1.77}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5084684555956836837}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8387012797592600826
 GameObject:
   m_ObjectHideFlags: 0
@@ -1501,110 +1650,3 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &7300000000000000001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1478372003583647641}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3ae5614f893d4e0390ec33cc99ba8949, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::SurgingWaves.FishCrane.FishCraneController
-  net: {fileID: 5084684555956836837}
-  netCollider: {fileID: 7410344908472777212}
-  crank: {fileID: 7299167878298570765}
-  middleAngle: 0
-  outsideAngle: 90
-  insideAngle: -90
-  snapTolerance: 4
-  snapSpeed: 35
-  outsideDepth: 5
-  insideDepth: 3
-  raisedTolerance: 0.03
-  waitDuration: 5
-  travelPerRevolution: 0.5
-  crankLocalAxis: {x: 1, y: 0, z: 0}
-  boatFloor: {fileID: 0}
-  floorLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  floorClearance: 0.01
---- !u!114 &7300000000000000002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4304663759952372749}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6298238b3cbc4ce0918c4356bedb46cf, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::SurgingWaves.FishCrane.FishCraneControl
-  crane: {fileID: 7300000000000000001}
-  controlType: 0
-  grabDistance: 3
-  turnDegreesPerPixel: 0.3
-  crankDegreesPerPixel: 2
---- !u!114 &7300000000000000003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4399817380781371272}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6298238b3cbc4ce0918c4356bedb46cf, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::SurgingWaves.FishCrane.FishCraneControl
-  crane: {fileID: 7300000000000000001}
-  controlType: 1
-  grabDistance: 3
-  turnDegreesPerPixel: 0.3
-  crankDegreesPerPixel: 2
---- !u!65 &7300000000000000004
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4304663759952372749}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.65, y: 0.45, z: 0.18}
-  m_Center: {x: 0.3, y: 0.7, z: 0}
---- !u!65 &7300000000000000005
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4399817380781371272}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.55, y: 0.4, z: 0.16}
-  m_Center: {x: 0.42, y: 0.08, z: 0.003}

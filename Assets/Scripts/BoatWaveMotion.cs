@@ -32,6 +32,10 @@ namespace SurgingWaves
         private Quaternion restRotation;
         private float initialWaterHeight;
         private bool initialized;
+        // Wave pose without the optional shake offset, so the shake does not feed back into the damping.
+        private Vector3 wavePosition;
+        private Quaternion waveRotation;
+        private BoatShake shake;
 
         // Sea steering needs a fixed reference even while the helm moves with the hull.
         public Vector3 NavigationPivot => restPosition;
@@ -42,6 +46,9 @@ namespace SurgingWaves
         {
             restPosition = transform.position;
             restRotation = transform.rotation;
+            wavePosition = restPosition;
+            waveRotation = restRotation;
+            shake = GetComponent<BoatShake>();
             initialWaterHeight = waterSurface != null ? waterSurface.transform.position.y : restPosition.y;
             initialized = true;
         }
@@ -52,8 +59,8 @@ namespace SurgingWaves
 
             // Disabled axes return to rest even if water data is temporarily unavailable.
             // Enabled axes hold their previous pose until all four samples are available.
-            Vector3 targetPosition = heightMotionEnabled ? transform.position : restPosition;
-            Quaternion targetRotation = tiltMotionEnabled ? transform.rotation : restRotation;
+            Vector3 targetPosition = heightMotionEnabled ? wavePosition : restPosition;
+            Quaternion targetRotation = tiltMotionEnabled ? waveRotation : restRotation;
             if ((heightMotionEnabled || tiltMotionEnabled) && waterSurface != null && waterSurface.isActiveAndEnabled &&
                 TryGetHeight(-1f, 1f, out float frontLeft) && TryGetHeight(1f, 1f, out float frontRight) &&
                 TryGetHeight(-1f, -1f, out float backLeft) && TryGetHeight(1f, -1f, out float backRight))
@@ -81,8 +88,12 @@ namespace SurgingWaves
                 }
             }
             float blend = 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(0.01f, responseTime));
-            ApplyPose(Vector3.Lerp(transform.position, targetPosition, blend),
-                Quaternion.Slerp(transform.rotation, targetRotation, blend));
+            wavePosition = Vector3.Lerp(wavePosition, targetPosition, blend);
+            waveRotation = Quaternion.Slerp(waveRotation, targetRotation, blend);
+            if (shake != null && shake.isActiveAndEnabled)
+                ApplyPose(wavePosition + shake.PositionOffset, waveRotation * shake.RotationOffset);
+            else
+                ApplyPose(wavePosition, waveRotation);
         }
 
         private Vector3 GetSamplePoint(float side, float end)
@@ -118,7 +129,10 @@ namespace SurgingWaves
 
         private void OnDisable()
         {
-            if (initialized) ApplyPose(restPosition, restRotation);
+            if (!initialized) return;
+            wavePosition = restPosition;
+            waveRotation = restRotation;
+            ApplyPose(restPosition, restRotation);
         }
 
         private void OnDrawGizmosSelected()

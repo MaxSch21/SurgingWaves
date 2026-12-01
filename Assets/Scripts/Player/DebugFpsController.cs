@@ -13,6 +13,12 @@ public sealed class DebugFpsController : MonoBehaviour
     [SerializeField, Min(0f)] private float jumpHeight = 1f;
     [SerializeField] private float gravity = -20f;
 
+    [Header("Interaction")]
+    [SerializeField, Min(0.1f), Tooltip("Arm's reach: max. distance from the player's body (feet-to-eyes axis) to the aimed point for all E/click interactions. Per-object reach values can only reduce it.")]
+    private float interactionReach = 2f;
+    [SerializeField, Min(0f), Tooltip("Extra distance before a held control is released when moving away.")]
+    private float releaseTolerance = 0.75f;
+
     private CharacterController controller;
     private float verticalSpeed;
     private float pitch;
@@ -21,6 +27,48 @@ public sealed class DebugFpsController : MonoBehaviour
 
     public bool InputBlocked { get; set; } = true;
     public Camera PlayerCamera => playerCamera;
+    public float InteractionReach => interactionReach;
+    public float ReleaseTolerance => releaseTolerance;
+    /// <summary>Ray length that can still find points within reach of the body (also below eye height).</summary>
+    public float InteractionRayLength => interactionReach + (playerCamera != null ? playerCamera.transform.localPosition.y : 1.7f);
+
+    private readonly RaycastHit[] interactionHits = new RaycastHit[32];
+
+    /// <summary>
+    /// View ray for interactions that ignores the player's own colliders (e.g. the CharacterController
+    /// the camera sits in). Returns the closest other hit within the interaction ray length.
+    /// </summary>
+    public bool InteractionRaycast(out RaycastHit hit)
+    {
+        hit = default;
+        if (playerCamera == null) return false;
+        Transform view = playerCamera.transform;
+        int count = Physics.RaycastNonAlloc(view.position, view.forward, interactionHits, InteractionRayLength,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        bool found = false;
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit candidate = interactionHits[i];
+            if (candidate.collider.transform.IsChildOf(transform)) continue;
+            if (found && candidate.distance >= hit.distance) continue;
+            hit = candidate;
+            found = true;
+        }
+        return found;
+    }
+
+    /// <summary>
+    /// Distance from a point to the player's body axis (feet to eyes), like an arm's reach.
+    /// Objects on the floor and at chest height count the same.
+    /// </summary>
+    public float DistanceToBody(Vector3 point)
+    {
+        Vector3 feet = transform.position;
+        Vector3 eyes = playerCamera != null ? playerCamera.transform.position : feet + Vector3.up * 1.7f;
+        Vector3 axis = eyes - feet;
+        float t = axis.sqrMagnitude > 0.0001f ? Mathf.Clamp01(Vector3.Dot(point - feet, axis) / axis.sqrMagnitude) : 0f;
+        return Vector3.Distance(point, feet + axis * t);
+    }
 
     private void Awake()
     {
@@ -37,6 +85,8 @@ public sealed class DebugFpsController : MonoBehaviour
         helmInteractor = GetComponent<SurgingWaves.Radar.FpsHelmInteractor>();
         if (helmInteractor == null)
             helmInteractor = gameObject.AddComponent<SurgingWaves.Radar.FpsHelmInteractor>();
+        if (GetComponent<SurgingWaves.Player.FpsObjectCarrier>() == null)
+            gameObject.AddComponent<SurgingWaves.Player.FpsObjectCarrier>();
         // HDRP controls stereo rendering through its additional camera data.
         if (!playerCamera.TryGetComponent<HDAdditionalCameraData>(out var cameraData))
             cameraData = playerCamera.gameObject.AddComponent<HDAdditionalCameraData>();

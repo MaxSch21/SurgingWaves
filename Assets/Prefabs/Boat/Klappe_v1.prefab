@@ -134,6 +134,8 @@ MonoBehaviour:
   mouseDegreesPerPixel: 0.25
   interactionCenter: {x: 0, y: 0, z: -0.25}
   interactionSize: {x: 1.02, y: 2, z: 0.52}
+  vrGrabPadding: 0.1
+  minimumVRGrabRadius: 0.025
   snapAngle: 3
   snapSpeed: 30
   tippingAngle: 90
