@@ -44,8 +44,7 @@ namespace SurgingWaves.Radar
             Position += travel;
             if (settings.waterTravelEnabled || settings.rotateWaterWithSteering)
             {
-                Vector3 pivot = boatRigidbody != null ? boatRigidbody.position
-                    : boatWaveMotion != null ? boatWaveMotion.NavigationPivot : transform.position;
+                Vector3 pivot = Pivot;
                 // Convert virtual navigation into the stationary hull's frame, then move
                 // the HDRP simulation opposite to the boat's travel and steering.
                 Vector3 displacement = new Vector3(travel.x, 0f, travel.y)
@@ -62,6 +61,23 @@ namespace SurgingWaves.Radar
                         surface.transform.position -= displacement;
                 }
             }
+        }
+
+        /// <summary>Point around which the sea is turned and moved past the stationary boat.</summary>
+        public Vector3 Pivot => boatRigidbody != null ? boatRigidbody.position
+            : boatWaveMotion != null ? boatWaveMotion.NavigationPivot : transform.position;
+
+        /// <summary>
+        /// Converts a virtual (radar) position into the scene, matching the moved/turned water surfaces.
+        /// Y is the pivot height; project onto the water for the real surface height.
+        /// </summary>
+        public Vector3 VirtualToWorld(Vector2 virtualPosition)
+        {
+            Vector2 delta = virtualPosition - Position;
+            Vector3 offset = new Vector3(delta.x, 0f, delta.y);
+            if (settings == null || settings.rotateWaterWithSteering)
+                offset = Quaternion.Euler(0f, initialHeading - Heading, 0f) * offset;
+            return Pivot + offset;
         }
 
         public static Vector2 Direction(float heading)

@@ -20,11 +20,14 @@ MonoBehaviour:
   waterTravelEnabled: 1
   waterSpeedMultiplier: 1
   range: 100
-  fishCount: 4
-  spawnNear: 0.5
-  spawnFar: 0.85
+  fishCount: 2
+  spawnNear: 0.7
+  spawnFar: 0.95
   spawnHalfAngle: 55
   reachDistance: 7
+  fishReachDistance: 33
+  fishSchoolRadius: 12
+  fishSchoolDots: 16
   grabDistance: 2.5
   wheelMaxAngle: 120
   wheelDegreesPerPixel: 0.3
@@ -35,4 +38,5 @@ MonoBehaviour:
   grid: {r: 0.15, g: 0.4, b: 0.33, a: 1}
   signal: {r: 0.43, g: 0.96, b: 0.71, a: 1}
   monster: {r: 1, g: 0.65, b: 0.3, a: 1}
-  sweepDegreesPerSecond: 45
+  sweepDegreesPerSecond: 90
+  blipFadeDegrees: 330

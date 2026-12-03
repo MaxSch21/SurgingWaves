@@ -40,7 +40,11 @@ namespace SurgingWaves.Seagull
         [Header("Behaviour")]
         [SerializeField] private Vector2 circleDuration = new Vector2(10f, 25f);
         [SerializeField] private Vector2 perchDuration = new Vector2(8f, 20f);
-        [SerializeField, Min(0f)] private float eatDuration = 4f;
+        [SerializeField, Min(0f), Tooltip("How long the seagull sits at the hatch after stealing (player approach still scares it).")]
+        private float eatDuration = 10f;
+        [SerializeField, Min(0f), Tooltip("Take-off time when leaving a perch/the hatch: rises slowly before flying off.")]
+        private float takeOffDuration = 0.8f;
+        [SerializeField, Min(0f)] private float takeOffRiseSpeed = 1f;
         [SerializeField, Min(0f), Tooltip("Player closer than this (horizontal) scares the seagull.")]
         private float scareDistance = 2.5f;
         [SerializeField, Min(0f), Tooltip("No landing for this long after being scared.")]
@@ -70,6 +74,7 @@ namespace SurgingWaves.Seagull
         private float circleAngle;
         private float noLandingUntil;
         private float nextStealTime;
+        private float takeOffUntil;
         private Transform perch;
         private bool approachDone;
         private bool holdPerch;
@@ -142,6 +147,12 @@ namespace SurgingWaves.Seagull
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+
+            if (Time.time < takeOffUntil)
+            {
+                transform.position += Vector3.up * (takeOffRiseSpeed * dt);
+                return;
+            }
 
             switch (state)
             {
@@ -231,7 +242,9 @@ namespace SurgingWaves.Seagull
 
         private void TakeOff()
         {
-            if (state == State.Perched || state == State.Eating) onTakeOff.Invoke();
+            if (state != State.Perched && state != State.Eating) return;
+            takeOffUntil = Time.time + takeOffDuration;
+            onTakeOff.Invoke();
         }
 
         private bool TryScare()

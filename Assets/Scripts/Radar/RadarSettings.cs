@@ -29,7 +29,14 @@ namespace SurgingWaves.Radar
         [Range(0.1f, 0.95f)] public float spawnNear = 0.5f;
         [Range(0.1f, 0.95f)] public float spawnFar = 0.85f;
         [Range(0f, 60f)] public float spawnHalfAngle = 55f;
-        [Min(0.1f)] public float reachDistance = 7f;
+        [Min(0.1f), Tooltip("Monsters: distance at which a contact counts as reached.")]
+        public float reachDistance = 7f;
+        [Min(0.1f), Tooltip("Fish schools: distance at which a school counts as reached/fishable. ~range/3 = innermost radar ring.")]
+        public float fishReachDistance = 33f;
+        [Min(0.5f), Tooltip("Radius of a fish school in metres (radar blob and splash area in the world).")]
+        public float fishSchoolRadius = 12f;
+        [Range(3, 40), Tooltip("Number of dots that form a fish school on the radar.")]
+        public int fishSchoolDots = 16;
 
         [Header("Desktop interaction")]
         [Min(0.1f)] public float grabDistance = 2.5f;
@@ -46,5 +53,7 @@ namespace SurgingWaves.Radar
         public Color signal = new Color(0.43f, 0.96f, 0.71f, 1f);
         public Color monster = new Color(1f, 0.65f, 0.3f, 1f);
         [Min(0f)] public float sweepDegreesPerSecond = 45f;
+        [Range(30f, 355f), Tooltip("Contacts light up when the sweep passes and are fully faded after this many degrees (270 = a quarter turn before the next pass).")]
+        public float blipFadeDegrees = 270f;
     }
 }

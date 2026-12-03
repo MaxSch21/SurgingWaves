@@ -13,6 +13,8 @@ namespace SurgingWaves.Radar
         public bool Active { get; set; } = true;
         /// <summary>Fish only: reached and held in place (see RadarContactManager.holdReachedFish).</summary>
         public bool Reached { get; set; }
+        /// <summary>Stable random seed, e.g. for the dot layout of a fish school.</summary>
+        public int Seed { get; } = Random.Range(0, int.MaxValue);
         public RadarContact(RadarContactType type, Vector2 position) { Type = type; Position = position; }
     }
 
@@ -30,6 +32,8 @@ namespace SurgingWaves.Radar
         public IReadOnlyList<RadarContact> Contacts => contacts;
         public int FishReached { get; private set; }
         public int MonstersReached { get; private set; }
+        /// <summary>Distance at which a fish school counts as reached (fishable).</summary>
+        public float FishReachDistance => settings == null ? 0f : Mathf.Min(settings.fishReachDistance, settings.range * 0.45f);
 
         private void Start()
         {
@@ -48,15 +52,16 @@ namespace SurgingWaves.Radar
             float farthest = -1f;
             // Callbacks may add contacts. Process only those present at frame start.
             int count = contacts.Count;
+            float monsterReach = Mathf.Min(settings.reachDistance, settings.range * 0.2f);
+            float reach = FishReachDistance;
             for (int i = 0; i < count; ++i)
             {
                 RadarContact contact = contacts[i];
                 if (!contact.Active) continue;
                 float distance = Vector2.Distance(navigation.Position, contact.Position);
-                float reach = Mathf.Min(settings.reachDistance, settings.range * 0.2f);
                 if (contact.Type == RadarContactType.Monster)
                 {
-                    if (distance <= reach)
+                    if (distance <= monsterReach)
                     {
                         contact.Active = false;
                         ++MonstersReached;
@@ -90,7 +95,7 @@ namespace SurgingWaves.Radar
             }
             if (!fishAhead && candidate != null)
                 candidate.Position = navigation.Position + RadarNavigation.Direction(navigation.Heading)
-                    * Mathf.Max(settings.range * 0.5f, settings.reachDistance * 1.1f);
+                    * Mathf.Max(settings.range * Mathf.Clamp(settings.spawnNear, 0.25f, 0.95f), reach * 1.6f);
         }
 
         private Vector2 NewFishPosition()
