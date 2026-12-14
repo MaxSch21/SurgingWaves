@@ -565,7 +565,7 @@ Transform:
   m_GameObject: {fileID: 631176845384235550}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.1732, z: 1.8216}
+  m_LocalPosition: {x: 0, y: 1.1732, z: 2.366}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1977,7 +1977,7 @@ Transform:
   m_GameObject: {fileID: 2270360360115080515}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.846, y: 2.518, z: 7.192}
+  m_LocalPosition: {x: 0.846, y: 2.624, z: 7.088}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5007,7 +5007,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.2, y: 2.5, z: 2.7983968}
+  m_Size: {x: 4.8, y: 2.5, z: 4.8}
   m_Center: {x: 0, y: 0, z: 0.2991985}
 --- !u!1 &5650506372413304491
 GameObject:
@@ -6629,6 +6629,59 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &8035388494598458826
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5353456057567031258}
+  - component: {fileID: 6052755504751575480}
+  m_Layer: 0
+  m_Name: Seagull_NoStealZone
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5353456057567031258
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8035388494598458826}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.1871881, z: 1.49}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 347318805885120111}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &6052755504751575480
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8035388494598458826}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 4.8, y: 2.5, z: 3}
+  m_Center: {x: 0, y: 0, z: 0.2991985}
 --- !u!1 &8049138659041236057
 GameObject:
   m_ObjectHideFlags: 0
@@ -6728,6 +6781,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 347318805885120111}
+  - component: {fileID: 4566205774989099596}
+  - component: {fileID: 3589643008565090875}
   m_Layer: 0
   m_Name: BoatRoot_v1
   m_TagString: Untagged
@@ -6760,8 +6815,49 @@ Transform:
   - {fileID: 2972888670223745635}
   - {fileID: 892222007726440325}
   - {fileID: 4918911527869094179}
+  - {fileID: 5353456057567031258}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4566205774989099596
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8103627415605887698}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e95762fd60e4bffb1d1a21c88080395, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurgingWaves.BoatWaveMotion
+  waterSurface: {fileID: 0}
+  sampleCenter: {x: 0, y: 0}
+  sampleSize: {x: 4, y: 10}
+  heightMotionEnabled: 1
+  tiltMotionEnabled: 1
+  heightOffset: 0
+  maxHeave: 0.5
+  maxPitch: 3
+  maxRoll: 5
+  responseTime: 0.6
+--- !u!114 &3589643008565090875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8103627415605887698}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2e9d3da1fe861548abee8f4cc136a1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurgingWaves.BoatShake
+  maxHeave: 0.25
+  maxPitch: 4
+  maxRoll: 8
+  frequency: 1.5
+  impactDuration: 2.5
+  defaultImpactStrength: 1
 --- !u!1 &8220432122925365462
 GameObject:
   m_ObjectHideFlags: 0
@@ -8385,6 +8481,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 11400000, guid: 8269d02e2afd4bf3ad949a9771563c70, type: 3}
+      propertyPath: boatMotion
+      value: 
+      objectReference: {fileID: 4566205774989099596}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

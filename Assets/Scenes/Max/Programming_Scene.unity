@@ -1551,56 +1551,22 @@ CapsuleCollider:
   m_CorrespondingSourceObject: {fileID: 6554642067941097419, guid: b9b33850fb637f6409856ee0ae5b9dc4, type: 3}
   m_PrefabInstance: {fileID: 6640686343528765319}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &755020080 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8103627415605887698, guid: b9b33850fb637f6409856ee0ae5b9dc4, type: 3}
-  m_PrefabInstance: {fileID: 6640686343528765319}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &755020081
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 755020080}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7e95762fd60e4bffb1d1a21c88080395, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SurgingWaves.BoatWaveMotion
-  waterSurface: {fileID: 189305117}
-  sampleCenter: {x: 0, y: 0}
-  sampleSize: {x: 4, y: 10}
-  heightMotionEnabled: 1
-  tiltMotionEnabled: 1
-  heightOffset: 0
-  maxHeave: 0.5
-  maxPitch: 3
-  maxRoll: 5
-  responseTime: 0.6
 --- !u!4 &755020082 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 347318805885120111, guid: b9b33850fb637f6409856ee0ae5b9dc4, type: 3}
   m_PrefabInstance: {fileID: 6640686343528765319}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &755020083
+--- !u!114 &755020083 stripped
 MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 3589643008565090875, guid: b9b33850fb637f6409856ee0ae5b9dc4, type: 3}
+  m_PrefabInstance: {fileID: 6640686343528765319}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 755020080}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c2e9d3da1fe861548abee8f4cc136a1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurgingWaves.BoatShake
-  maxHeave: 0.25
-  maxPitch: 4
-  maxRoll: 8
-  frequency: 1.5
-  impactDuration: 2.5
-  defaultImpactStrength: 1
 --- !u!114 &864419026 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 514103498242351850, guid: b9b33850fb637f6409856ee0ae5b9dc4, type: 3}
@@ -3295,6 +3261,10 @@ PrefabInstance:
       propertyPath: onBroadcastFinished.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 4566205774989099596, guid: b9b33850fb637f6409856ee0ae5b9dc4, type: 3}
+      propertyPath: waterSurface
+      value: 
+      objectReference: {fileID: 189305117}
     - target: {fileID: 5891343208507778106, guid: b9b33850fb637f6409856ee0ae5b9dc4, type: 3}
       propertyPath: counters
       value: 
@@ -3311,10 +3281,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7127493114547034867, guid: b9b33850fb637f6409856ee0ae5b9dc4, type: 3}
-      propertyPath: boatMotion
-      value: 
-      objectReference: {fileID: 755020081}
     - target: {fileID: 7542734517108228542, guid: b9b33850fb637f6409856ee0ae5b9dc4, type: 3}
       propertyPath: counters
       value: 
@@ -3334,12 +3300,6 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1328600398}
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8103627415605887698, guid: b9b33850fb637f6409856ee0ae5b9dc4, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 755020081}
-    - targetCorrespondingSourceObject: {fileID: 8103627415605887698, guid: b9b33850fb637f6409856ee0ae5b9dc4, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 755020083}
     - targetCorrespondingSourceObject: {fileID: 1050351413087527824, guid: b9b33850fb637f6409856ee0ae5b9dc4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 755020021}
@@ -3365,6 +3325,11 @@ PrefabInstance:
 --- !u!4 &6640686343528765320 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6095005834263768019, guid: b9b33850fb637f6409856ee0ae5b9dc4, type: 3}
+  m_PrefabInstance: {fileID: 6640686343528765319}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &6640686343528765321 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 6052755504751575480, guid: b9b33850fb637f6409856ee0ae5b9dc4, type: 3}
   m_PrefabInstance: {fileID: 6640686343528765319}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &7237994294155188819
@@ -3395,6 +3360,10 @@ PrefabInstance:
       propertyPath: stealPoint
       value: 
       objectReference: {fileID: 1928644753}
+    - target: {fileID: 6086665284217259944, guid: f054c80205a12ff4488afa4d4fdfba9f, type: 3}
+      propertyPath: noStealZone
+      value: 
+      objectReference: {fileID: 6640686343528765321}
     - target: {fileID: 6086665284217259944, guid: f054c80205a12ff4488afa4d4fdfba9f, type: 3}
       propertyPath: stealTriggerZone
       value: 

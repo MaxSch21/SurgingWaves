@@ -7,12 +7,18 @@ namespace SurgingWaves.Seagull
 {
     /// <summary>
     /// Simple seagull state machine with scripted flight (no physics, no NavMesh):
-    /// circles the boat, lands on perches and watches the player, steals fish from the hatch
+    /// circles the boat, lands on perches and watches the player, opens the hatch and steals fish,
     /// and flees when the player comes close. Controlled by the story via Arrive/Leave/FlyTo.
+    /// The current state is sent to an optional Animator as an int parameter (values = enum numbers).
     /// </summary>
     public sealed class SeagullController : MonoBehaviour
     {
-        public enum State { Hidden, Arriving, Circling, Landing, Perched, Stealing, Eating, Fleeing, Leaving }
+        // Explicit numbers: the Animator transitions use these values, keep them stable.
+        public enum State
+        {
+            Hidden = 0, Arriving = 1, Circling = 2, Approaching = 3, Landing = 4, Perched = 5,
+            TakeOff = 6, ScaredTakeOff = 7, OpeningHatch = 8, Stealing = 9, Eating = 10, Fleeing = 11, Leaving = 12
+        }
 
         [Header("References")]
         [SerializeField, Tooltip("Circle centre, e.g. the boat.")] private Transform boatCenter;
@@ -54,29 +60,42 @@ namespace SurgingWaves.Seagull
         [SerializeField] private bool stealingEnabled = true;
         [SerializeField, Tooltip("Optional: only steal while the player is inside this zone (e.g. cabin exit).")]
         private Collider stealTriggerZone;
+        [SerializeField, Tooltip("Optional: no stealing while the player is inside this zone. Aborts an approach to the hatch.")]
+        private Collider noStealZone;
+        [SerializeField, Tooltip("Optional: when an approach to the hatch is aborted, land on one of these (e.g. roof, stern). Empty: keep circling.")]
+        private Transform[] noStealFallbackPerches = new Transform[0];
         [SerializeField, Min(0f)] private float stealCooldown = 30f;
+        [SerializeField, Min(0f), Tooltip("Time at the hatch before grabbing a fish (open-hatch animation). 0 = skip.")]
+        private float openHatchDuration = 1.5f;
+        [SerializeField, Min(0f), Tooltip("Duration of the grab (steal animation) before eating starts.")]
+        private float stealDuration = 1f;
 
         [Header("Animation (optional)")]
         [SerializeField] private Animator animator;
-        [SerializeField] private string flyingBool = "Flying";
-        [SerializeField] private string eatingBool = "Eating";
+        [SerializeField, Tooltip("Int parameter that receives the State number.")] private string stateParameter = "State";
+        [SerializeField, Tooltip("Int parameter 0..idleVariants-1, picked randomly while perched.")] private string idleParameter = "Idle";
+        [SerializeField, Min(1)] private int idleVariants = 2;
+        [SerializeField, Tooltip("Seconds until a new idle variant is picked while perched.")]
+        private Vector2 idleSwitchInterval = new Vector2(5f, 10f);
 
         [Header("Events")]
         public UnityEvent onArrive = new UnityEvent();
         public UnityEvent onTakeOff = new UnityEvent();
         public UnityEvent onLand = new UnityEvent();
+        public UnityEvent onOpenHatch = new UnityEvent();
         public UnityEvent onSteal = new UnityEvent();
         public UnityEvent onScared = new UnityEvent();
         public UnityEvent onLeave = new UnityEvent();
 
         private State state = State.Hidden;
+        private State afterTakeOff = State.Circling;
         private float stateUntil;
         private float circleAngle;
         private float noLandingUntil;
         private float nextStealTime;
-        private float takeOffUntil;
-        private Transform perch;
-        private bool approachDone;
+        private float nextIdleSwitch;
+        private Transform landTarget;
+        private bool landingForSteal;
         private bool holdPerch;
         private bool scareable = true;
         private Vector3 fleeTarget;
@@ -87,7 +106,7 @@ namespace SurgingWaves.Seagull
         private void Awake()
         {
             SetVisible(false);
-            if (fishInBeak != null) fishInBeak.SetActive(false);
+            ShowFish(false);
         }
 
         // ---------- Story API ----------
@@ -95,11 +114,15 @@ namespace SurgingWaves.Seagull
         /// <summary>Appears at the spawn point and starts circling the boat.</summary>
         public void Arrive()
         {
-            if (state != State.Hidden && state != State.Leaving) return;
-            if (state == State.Hidden) transform.position = spawnPoint != null ? spawnPoint.position : CirclePoint(0f) + Vector3.up * 20f;
-            SetVisible(true);
+            bool leaving = state == State.Leaving || (IsTakingOff && afterTakeOff == State.Leaving);
+            if (state != State.Hidden && !leaving) return;
+            if (state == State.Hidden)
+            {
+                transform.position = spawnPoint != null ? spawnPoint.position : CirclePoint(0f) + Vector3.up * 20f;
+                SetVisible(true);
+            }
             holdPerch = false;
-            Enter(State.Arriving);
+            Depart(State.Arriving);
             onArrive.Invoke();
         }
 
@@ -108,13 +131,12 @@ namespace SurgingWaves.Seagull
         {
             if (state == State.Hidden) return;
             holdPerch = false;
-            if (fishInBeak != null) fishInBeak.SetActive(false);
-            TakeOff();
+            ShowFish(false);
             Vector3 away = transform.position - Center;
             away.y = 0f;
             fleeTarget = spawnPoint != null ? spawnPoint.position
                 : transform.position + (away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward) * 60f + Vector3.up * 20f;
-            Enter(State.Leaving);
+            Depart(State.Leaving);
         }
 
         /// <summary>Lands on the given spot and stays there until Release() or being scared.</summary>
@@ -122,13 +144,11 @@ namespace SurgingWaves.Seagull
         {
             if (target == null) return;
             if (state == State.Hidden) Arrive();
-            if (state == State.Perched && perch == target) { holdPerch = true; return; }
-            if (fishInBeak != null) fishInBeak.SetActive(false);
-            TakeOff();
-            perch = target;
+            if (state == State.Perched && landTarget == target) { holdPerch = true; return; }
+            ShowFish(false);
             holdPerch = true;
             noLandingUntil = 0f;
-            Enter(State.Landing);
+            FlyToLanding(target, false);
         }
 
         /// <summary>Ends a FlyTo hold; the seagull continues its normal behaviour.</summary>
@@ -148,12 +168,6 @@ namespace SurgingWaves.Seagull
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
 
-            if (Time.time < takeOffUntil)
-            {
-                transform.position += Vector3.up * (takeOffRiseSpeed * dt);
-                return;
-            }
-
             switch (state)
             {
                 case State.Arriving:
@@ -163,36 +177,47 @@ namespace SurgingWaves.Seagull
                 case State.Circling:
                     circleAngle += flySpeed / circleRadius * dt;
                     MoveTo(CirclePoint(circleAngle), flySpeed * 1.2f, dt);
-                    if (CanSteal()) Enter(State.Stealing);
-                    else if (Time.time >= stateUntil && Time.time >= noLandingUntil && PickPerch()) Enter(State.Landing);
+                    if (CanSteal()) FlyToLanding(StealTransform, true);
+                    else if (Time.time >= stateUntil && Time.time >= noLandingUntil && PickPerch(out Transform perch)) FlyToLanding(perch, false);
+                    break;
+
+                case State.Approaching:
+                    if (landingForSteal && (TryScare() || TryAbortSteal())) break;
+                    if (landTarget == null) { Enter(State.Circling); break; }
+                    if (MoveTo(landTarget.position + Vector3.up * approachHeight, flySpeed, dt)) Enter(State.Landing);
                     break;
 
                 case State.Landing:
-                    if (FlyToPerch(perch, dt)) Land(State.Perched);
+                    if (landingForSteal && (TryScare() || TryAbortSteal())) break;
+                    if (landTarget == null) { Enter(State.Circling); break; }
+                    if (MoveTo(landTarget.position, landingSpeed, dt)) Touchdown();
                     break;
 
                 case State.Perched:
-                    FollowPerch(perch);
+                    FollowPerch(landTarget);
                     FacePlayer(dt);
                     if (TryScare()) break;
-                    if (CanSteal()) { TakeOff(); Enter(State.Stealing); }
-                    else if (!holdPerch && Time.time >= stateUntil) { TakeOff(); Enter(State.Circling); }
+                    if (CanSteal()) FlyToLanding(StealTransform, true);
+                    else if (!holdPerch && Time.time >= stateUntil) Depart(State.Circling);
+                    else if (Time.time >= nextIdleSwitch) PickIdle();
+                    break;
+
+                case State.TakeOff:
+                case State.ScaredTakeOff:
+                    transform.position += Vector3.up * (takeOffRiseSpeed * dt);
+                    if (Time.time >= stateUntil) Enter(afterTakeOff);
+                    break;
+
+                case State.OpeningHatch:
+                    FollowPerch(StealTransform);
+                    if (TryScare()) break;
+                    if (Time.time >= stateUntil) GrabFish();
                     break;
 
                 case State.Stealing:
+                    FollowPerch(StealTransform);
                     if (TryScare()) break;
-                    if (FlyToPerch(StealTransform, dt))
-                    {
-                        if (hatch != null && hatch.TakeFish())
-                        {
-                            if (fishInBeak != null) fishInBeak.SetActive(true);
-                            if (counters != null) counters.Increment(stolenCounter);
-                            onSteal.Invoke();
-                            Land(State.Eating);
-                        }
-                        else Enter(State.Circling);
-                        nextStealTime = Time.time + stealCooldown;
-                    }
+                    if (Time.time >= stateUntil) Enter(State.Eating);
                     break;
 
                 case State.Eating:
@@ -200,9 +225,8 @@ namespace SurgingWaves.Seagull
                     if (TryScare()) break;
                     if (Time.time >= stateUntil)
                     {
-                        if (fishInBeak != null) fishInBeak.SetActive(false);
-                        TakeOff();
-                        Enter(State.Circling);
+                        ShowFish(false);
+                        Depart(State.Circling);
                     }
                     break;
 
@@ -224,42 +248,87 @@ namespace SurgingWaves.Seagull
         private void Enter(State next)
         {
             state = next;
-            approachDone = false;
-            if (next == State.Circling)
+            switch (next)
             {
-                stateUntil = Time.time + RandomIn(circleDuration);
-                circleAngle = AngleOf(transform.position);
+                case State.Circling:
+                    stateUntil = Time.time + RandomIn(circleDuration);
+                    circleAngle = AngleOf(transform.position);
+                    break;
+                case State.Perched:
+                    stateUntil = Time.time + RandomIn(perchDuration);
+                    PickIdle();
+                    break;
+                case State.TakeOff:
+                case State.ScaredTakeOff:
+                    stateUntil = Time.time + takeOffDuration;
+                    break;
+                case State.OpeningHatch:
+                    stateUntil = Time.time + openHatchDuration;
+                    break;
+                case State.Stealing:
+                    stateUntil = Time.time + stealDuration;
+                    break;
+                case State.Eating:
+                    stateUntil = Time.time + eatDuration;
+                    break;
             }
-            SetAnimator(next != State.Perched && next != State.Eating && next != State.Hidden, next == State.Eating);
+            SetAnimatorInt(stateParameter, (int)next);
         }
 
-        private void Land(State next)
+        /// <summary>Switches to the next state; from the ground it takes off first.</summary>
+        private void Depart(State next, bool scared = false)
         {
-            Enter(next);
-            stateUntil = Time.time + (next == State.Eating ? eatDuration : RandomIn(perchDuration));
-            onLand.Invoke();
-        }
-
-        private void TakeOff()
-        {
-            if (state != State.Perched && state != State.Eating) return;
-            takeOffUntil = Time.time + takeOffDuration;
+            if (IsTakingOff) { afterTakeOff = next; return; }
+            if (!IsGrounded) { Enter(next); return; }
+            afterTakeOff = next;
+            Enter(scared ? State.ScaredTakeOff : State.TakeOff);
             onTakeOff.Invoke();
+        }
+
+        private void FlyToLanding(Transform target, bool forSteal)
+        {
+            if (target == null) return;
+            landTarget = target;
+            landingForSteal = forSteal;
+            Depart(State.Approaching);
+        }
+
+        private void Touchdown()
+        {
+            if (!landingForSteal)
+            {
+                Enter(State.Perched);
+                onLand.Invoke();
+                return;
+            }
+
+            nextStealTime = Time.time + stealCooldown;
+            if (hatch == null || hatch.StoredFish <= 0) { Enter(State.Circling); return; }
+            Enter(State.OpeningHatch);
+            onLand.Invoke();
+            onOpenHatch.Invoke();
+        }
+
+        private void GrabFish()
+        {
+            if (hatch == null || !hatch.TakeFish()) { Depart(State.Circling); return; }
+            ShowFish(true);
+            if (counters != null) counters.Increment(stolenCounter);
+            Enter(State.Stealing);
+            onSteal.Invoke();
         }
 
         private bool TryScare()
         {
             if (!scareable || !PlayerWithin(scareDistance)) return false;
-            if (fishInBeak != null) fishInBeak.SetActive(false);
+            ShowFish(false);
             holdPerch = false;
-            TakeOff();
             noLandingUntil = Time.time + scaredCooldown;
-            Vector3 center = Center;
             Vector3 away = transform.position - PlayerPosition;
             away.y = 0f;
             if (away.sqrMagnitude < 0.01f) away = transform.forward;
-            fleeTarget = center + away.normalized * circleRadius + Vector3.up * (circleHeight * 1.5f);
-            Enter(State.Fleeing);
+            fleeTarget = Center + away.normalized * circleRadius + Vector3.up * (circleHeight * 1.5f);
+            Depart(State.Fleeing, true);
             onScared.Invoke();
             return true;
         }
@@ -267,32 +336,35 @@ namespace SurgingWaves.Seagull
         private bool CanSteal()
         {
             if (!stealingEnabled || holdPerch || hatch == null || hatch.StoredFish <= 0 || Time.time < nextStealTime) return false;
-            if (stealTriggerZone == null) return true;
-            Vector3 p = PlayerPosition;
-            return (stealTriggerZone.ClosestPoint(p) - p).sqrMagnitude < 0.0001f;
+            if (noStealZone != null && PlayerInside(noStealZone)) return false;
+            return stealTriggerZone == null || PlayerInside(stealTriggerZone);
         }
 
-        private bool PickPerch()
+        /// <summary>Player entered the no-steal zone during the approach: land on a fallback perch or keep circling.</summary>
+        private bool TryAbortSteal()
         {
-            if (perches == null || perches.Length == 0) return false;
-            Transform candidate = perches[Random.Range(0, perches.Length)];
-            if (candidate == null) return false;
-            perch = candidate;
+            if (noStealZone == null || !PlayerInside(noStealZone)) return false;
+            Transform fallback = noStealFallbackPerches != null && noStealFallbackPerches.Length > 0
+                ? noStealFallbackPerches[Random.Range(0, noStealFallbackPerches.Length)] : null;
+            if (fallback != null) FlyToLanding(fallback, false);
+            else Enter(State.Circling);
             return true;
         }
 
-        // ---------- Movement ----------
-
-        private bool FlyToPerch(Transform target, float dt)
+        private bool PickPerch(out Transform perch)
         {
-            if (target == null) { Enter(State.Circling); return false; }
-            if (!approachDone)
-            {
-                approachDone = MoveTo(target.position + Vector3.up * approachHeight, flySpeed, dt);
-                return false;
-            }
-            return MoveTo(target.position, landingSpeed, dt);
+            perch = null;
+            if (perches == null || perches.Length == 0) return false;
+            perch = perches[Random.Range(0, perches.Length)];
+            return perch != null;
         }
+
+        private bool IsTakingOff => state == State.TakeOff || state == State.ScaredTakeOff;
+
+        private bool IsGrounded => state == State.Perched || state == State.OpeningHatch
+            || state == State.Stealing || state == State.Eating;
+
+        // ---------- Movement ----------
 
         private bool MoveTo(Vector3 target, float speed, float dt)
         {
@@ -351,6 +423,12 @@ namespace SurgingWaves.Seagull
             }
         }
 
+        private bool PlayerInside(Collider zone)
+        {
+            Vector3 p = PlayerPosition;
+            return (zone.ClosestPoint(p) - p).sqrMagnitude < 0.0001f;
+        }
+
         private bool PlayerWithin(float distance)
         {
             Vector3 offset = PlayerPosition - transform.position;
@@ -365,14 +443,27 @@ namespace SurgingWaves.Seagull
             if (visual != null) visual.SetActive(visible);
         }
 
-        private void SetAnimator(bool flying, bool eating)
+        private void ShowFish(bool show)
+        {
+            if (fishInBeak != null) fishInBeak.SetActive(show);
+        }
+
+        private void PickIdle()
+        {
+            nextIdleSwitch = Time.time + RandomIn(idleSwitchInterval);
+            SetAnimatorInt(idleParameter, Random.Range(0, idleVariants));
+        }
+
+        private void SetAnimatorInt(string parameter, int value)
         {
             if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null) return;
-            foreach (AnimatorControllerParameter parameter in animator.parameters)
+            foreach (AnimatorControllerParameter p in animator.parameters)
             {
-                if (parameter.type != AnimatorControllerParameterType.Bool) continue;
-                if (parameter.name == flyingBool) animator.SetBool(flyingBool, flying);
-                else if (parameter.name == eatingBool) animator.SetBool(eatingBool, eating);
+                if (p.type == AnimatorControllerParameterType.Int && p.name == parameter)
+                {
+                    animator.SetInteger(parameter, value);
+                    return;
+                }
             }
         }
 
